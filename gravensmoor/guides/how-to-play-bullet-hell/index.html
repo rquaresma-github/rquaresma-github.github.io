@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Play Bullet Hell for Beginners: Four Habits (and a Test)</title>
+<meta name="description" content="How to play bullet hell, for beginners: why most bullets can't reach you, and the four habits that make any bullet pattern readable. With two tests, from the makers of Gravensmoor.">
+<meta name="theme-color" content="#0b0a1a">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/">
+<meta property="og:title" content="How to Play Bullet Hell for Beginners: Four Habits (and a Test)">
+<meta property="og:description" content="How to play bullet hell, for beginners: why most bullets can't reach you, and the four habits that make any bullet pattern readable. With two tests, from the makers of Gravensmoor.">
+<meta property="og:image" content="https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/test.jpg">
+<link rel="canonical" href="https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<style>
+  figure { margin: 1.2rem 0 1.4rem; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--edge); }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: .45rem; }
+  .crumbs a { color: inherit; text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .lede { font-size: 1.08rem; }
+  .habit { font: 500 12px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; color: var(--studios);
+           margin: 2.4rem 0 -.2rem; }
+  .habit + h2 { margin-top: .6rem; }
+  .answer { border-left: 3px solid var(--mint); padding: .2rem 0 .2rem 1rem; }
+  .recap { counter-reset: h; list-style: none; padding: 0; }
+  .recap li { counter-increment: h; padding-left: 2rem; position: relative; }
+  .recap li::before { content: counter(h); position: absolute; left: 0; top: .1rem; width: 1.4rem; height: 1.4rem;
+                      border-radius: 50%; background: var(--red); color: #fff; font: 700 .8rem/1.4rem var(--display);
+                      text-align: center; }
+  .player { position: relative; aspect-ratio: 16 / 9; margin: 1.2rem 0 .5rem; border-radius: 10px; overflow: hidden;
+            border: 1px solid var(--edge); background: #000; }
+  .player a, .player img, .player iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .player img { object-fit: cover; opacity: .8; }
+  .player .button { position: absolute; left: 50%; top: 50%; width: 76px; height: 54px; margin: -27px 0 0 -38px;
+                    border-radius: 14px; background: var(--red); }
+  .player .button::after { content: ""; position: absolute; left: 31px; top: 15px; border: 12px solid transparent;
+                           border-left: 20px solid #fff; border-right: 0; }
+  .player .label { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #fff;
+                   font: 600 15px/1.3 var(--sans); text-shadow: 0 1px 4px #000; }
+  .player a:hover .button { background: #f25a50; }
+  .player + .note { margin: 0 0 1.4rem; }
+  details.reveal { margin: -.4rem 0 1.2rem; }
+  details.reveal summary { display: inline-block; cursor: pointer; padding: 9px 16px; border-radius: 10px;
+                           border: 1px solid var(--edge); background: rgba(255, 255, 255, .06); color: var(--ink);
+                           font: 600 15px/1.2 var(--sans); list-style: none; }
+  details.reveal summary::-webkit-details-marker { display: none; }
+  details.reveal summary:hover { background: rgba(255, 255, 255, .11); }
+  details.reveal summary:focus-visible, .share button:focus-visible { outline: 2px solid var(--coral);
+                                                                       outline-offset: 2px; }
+  details.reveal[open] summary { margin-bottom: .9rem; color: var(--muted); }
+  .clip-box { margin: 1.2rem auto 1.2rem; width: min(100%, 300px); }
+  .clip-box video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--edge);
+                    image-rendering: pixelated; }
+  .share button { padding: 10px 18px; border: 0; border-radius: 12px; background: var(--red); color: #fff;
+                  font: 600 15px/1.2 var(--sans); cursor: pointer; }
+  .share button:hover { background: #f25a50; }
+  .share span { color: var(--mint); font-size: .9rem; margin-left: .4rem; }
+  .game-line { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--edge); }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to Play Bullet Hell: Four Habits (and a Test)", "description": "How to play bullet hell, for beginners: why most bullets can't reach you, and the four habits that make any bullet pattern readable. With two tests, from the makers of Gravensmoor.", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "inLanguage": "en", "mainEntityOfPage": "https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/", "image": ["https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/test.jpg", "https://mapledriftstudios.com/gravensmoor/guides/how-to-play-bullet-hell/hood.jpg"], "author": {"@type": "Organization", "name": "Maple Drift Studios", "url": "https://mapledriftstudios.com/"}, "publisher": {"@type": "Organization", "name": "Maple Drift Studios", "url": "https://mapledriftstudios.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "How to Play Bullet Hell", "description": "How to play bullet hell, for beginners: why most bullets can't reach you, and the four habits that make any bullet pattern readable. With two tests, from the makers of Gravensmoor.", "uploadDate": "2026-12-05", "duration": "PT6M2S", "thumbnailUrl": "https://i.ytimg.com/vi/aHLv1-BVBCo/maxresdefault.jpg", "embedUrl": "https://www.youtube-nocookie.com/embed/aHLv1-BVBCo", "contentUrl": "https://www.youtube.com/watch?v=aHLv1-BVBCo"}</script>
+</head>
+<body>
+<nav><a href="/">Maple Drift</a><a href="/gravensmoor/">Gravensmoor</a><a href="/gravensmoor/guides/">Guides</a></nav>
+<main>
+<article>
+<p class="eyebrow crumbs"><a href="/gravensmoor/">Gravensmoor</a> › <a href="/gravensmoor/guides/">Guides</a></p>
+<h1>How to Play Bullet Hell: Four Habits (and a Test)</h1>
+<p class="lede">How to play bullet hell starts with a surprise: the screen full of bullets is mostly harmless. Here
+are the four habits that turn a wall of bullets into a path, with a test before and after. No fast fingers needed.</p>
+
+<h2>First, a test</h2>
+<p>You're the little green ranger at the bottom. Find the way through. You've got three seconds.</p>
+<figure>
+  <img src="test.jpg" width="1200" height="675" loading="lazy" alt="A frozen frame of Gravensmoor: dozens of glowing bullets fill a tall road, an arrow marks the little green ranger at the bottom, and the words STOP! and FIND THE WAY THROUGH.">
+</figure>
+<details class="reveal">
+<summary>Show me the way through</summary>
+<p>Your eyes probably went to the bullets. All of them. But most of them will never reach you: they're already
+past, or flying somewhere else.</p>
+<figure>
+  <img src="three.jpg" width="1200" height="675" loading="lazy" alt="The same frame, dimmed: only three bullets are circled, near the ranger, with the words MOST WILL MISS YOU and ONLY THESE 3!">
+  <figcaption>Only these three matter, and the way through is right beside them.</figcaption>
+</figure>
+</details>
+<p>Now try this one.</p>
+<figure>
+  <img src="second.jpg" width="1200" height="675" loading="lazy" alt="A second, harder frame: bullets from a guardian fill the whole road around the ranger.">
+</figure>
+<p>Too much? That's fine. By the end of this page you'll find the way through this one in about a second, not
+because you'll be faster, but because you'll look at it differently. Four habits.</p>
+
+<p class="habit">Habit 1</p>
+<h2>Play the dot, not the drawing</h2>
+<p>In almost every bullet hell, only the middle of your character can be hit. In Gravensmoor, our ranger Wren is
+drawn sixteen pixels tall, but a bullet has to touch a square of ten pixels in the middle of him. His hood, his bow,
+his boots: a bullet can brush any of them and fly on.</p>
+<p>That square is the <strong>hitbox</strong>: the only part of a character a bullet can hit. Most games never show
+it, and it's almost always smaller than the drawing.</p>
+<figure>
+  <img src="hood.jpg" width="1200" height="1062" loading="lazy" alt="Wren drawn to scale, sixteen pixels tall, with the smaller square that can be hit marked in his middle, beside the game where a bullet passes through his hood.">
+  <figcaption>Drawn to scale: the drawing is sixteen pixels, the part that can be hit is ten.</figcaption>
+</figure>
+<p>So which gap can he fit through, the left or the right?</p>
+<figure>
+  <img src="which-gap.jpg" width="1200" height="1062" loading="lazy" alt="A quiz: two gaps between bullets, left and right, and Wren below them. The left one looks too narrow.">
+</figure>
+<details class="reveal">
+<summary>Show the answer</summary>
+<p class="answer"><strong>The left.</strong> It looks too narrow for him, but it's wider than the part that
+counts.</p>
+</details>
+<p>Games do this to be fair. You see the whole drawing, but your eyes go to its heart, so that's where the game
+puts the danger.</p>
+
+<p class="habit">Habit 2</p>
+<h2>Look at the gaps, not the bullets</h2>
+<p>It sounds strange, but stop watching the bullets and watch the spaces between them. Every pattern is made with a
+shape in mind, and the shape leaves holes.</p>
+<ul>
+  <li><strong>A ring:</strong> your gap is the one nearest you. Step into it before the ring arrives.</li>
+  <li><strong>A spiral:</strong> its gap turns with it, so slide along, like following someone through a revolving
+    door.</li>
+  <li><strong>A fan:</strong> it opens as it travels, so the widest gap is far from where it was fired. Step back and
+    let it open.</li>
+</ul>
+<figure>
+  <img src="ring.jpg" width="1200" height="1062" loading="lazy" alt="A ring of bullets from the Dusk Bat, and a path drawn into the gap nearest Wren: STEP IN!">
+  <figcaption>The Dusk Bat's ring: step into the nearest gap.</figcaption>
+</figure>
+<p>Bullets are noise; gaps are the path. Once you see them, you can't stop seeing them.</p>
+
+<h2>Why it looks harder than it is</h2>
+<p>These games look harder than they are, and that's by design. In Japanese the style is called danmaku, a bullet
+curtain, an old word for a barrage. It grew up in Japanese arcades in the 1990s: Toaplan's Batsugun, from 1993, is
+usually named first, and the DonPachi games, made by people who had worked at Toaplan, set many of its rules.</p>
+<p>Their idea sounds backwards: instead of a few fast bullets you can barely see, fire many slow ones you can see
+perfectly. A fast bullet tests your reflexes; a slow pattern tests your eyes. It looks like a wall, but it's built
+like a puzzle.</p>
+<figure>
+  <img src="fast-slow.jpg" width="1200" height="1062" loading="lazy" alt="A board beside the game: one fast bullet, which tests reflexes, and a slow ring of bullets, which tests your eyes.">
+  <figcaption>One fast bullet tests your reflexes; many slow ones test your eyes.</figcaption>
+</figure>
+
+<p class="habit">Habit 3</p>
+<h2>Move small</h2>
+<p>When a wall of bullets comes, everything in you says swerve. But a big swerve carries you straight into the next
+wave, which you haven't looked at yet. Move as little as you can.</p>
+<p>A little trick: some bullets are aimed at you, and an aimed shot flies to where you are when it's fired, not
+where you'll be. So if you drift slowly and steadily to one side, every aimed shot lands just behind you. When you
+run out of room, turn and drift back. Small, slow, calm. It looks like you're barely trying; that's the point.</p>
+<figure>
+  <img src="drift.jpg" width="1200" height="1062" loading="lazy" alt="Wren drifting slowly to one side while a guardian&#x27;s aimed shot lands just behind him: WATCH THE SHOTS.">
+  <figcaption>Drift, don't swerve: the aimed shot lands where Wren was.</figcaption>
+</figure>
+
+<p class="habit">Habit 4</p>
+<h2>Eyes up the screen</h2>
+<p>One more test. Keep your eyes on Wren, at the bottom. Only Wren. Ready?</p>
+<figure class="clip-box">
+  <video src="warning-test.mp4" poster="warning-test.jpg" width="464" height="1024" autoplay muted loop playsinline preload="metadata"
+    aria-label="Seven seconds of the game: Wren at the bottom of the road while a guardian attacks from the top"></video>
+</figure>
+<details class="reveal">
+<summary>Did you see the warning?</summary>
+<p>Up there, a moment before it struck? If you were watching Wren, you probably missed it.</p>
+<figure>
+  <img src="warning.jpg" width="1200" height="1062" loading="lazy" alt="A replay in slow motion: a guardian at the top of the screen glows before a vine lashes down. DID YOU SEE THE WARNING? UP THERE.">
+  <figcaption>Slowed down: the warning comes a moment before the vine.</figcaption>
+</figure>
+</details>
+<p>That's the last habit. Your eyes don't belong on your character. You always know where you are; what you don't
+know is what's coming, and that's in the top half of the screen. It's why these games are tall: the further up you
+can see, the sooner you can move.</p>
+<p>In Gravensmoor every guardian shows an attack before it lands: a glow, a ticking, a dotted line where a vine will
+lash. Watch the top, and you've moved before it strikes.</p>
+
+<h2>None of this has to be learned the hard way</h2>
+<p>In Gravensmoor the gentler roads fire slower bullets, and the difficulty is yours to choose. On Gentle, enemies
+come one wave at a time, and a guardian's hit costs only half a heart. On Hard, the game calls it what it is, bullet
+hell: twice the enemies, faster bullets, one heart fewer. After every hit you're safe for a moment, long enough to
+find a gap again.</p>
+<p>The habits are the same on every setting, and they come with you to every game like this.</p>
+
+<h2>The test again</h2>
+<p>Remember the second screen, the one that was too much? Here it is again, with the four habits.</p>
+<ol class="recap">
+  <li>Play the dot.</li>
+  <li>Look at the gaps.</li>
+  <li>Move small.</li>
+  <li>Eyes up the screen.</li>
+</ol>
+<figure>
+  <img src="path.jpg" width="1200" height="675" loading="lazy" alt="The first test again, beside the four habits: play the dot, gaps not bullets, move small, eyes up. IT&#x27;S A PATH!">
+  <figcaption>It isn't a wall anymore. It's a path.</figcaption>
+</figure>
+<p>If you've got a friend who says bullet hell is impossible, send them this page, or the first ten seconds of the
+video. Then the last.</p>
+<p class="share"><button type="button" id="share">Copy the link to this page</button> <span role="status"></span></p>
+
+<h2>Watch it</h2>
+<div class="player" data-id="aHLv1-BVBCo">
+  <a href="https://www.youtube.com/watch?v=aHLv1-BVBCo" class="play">
+    <img src="https://i.ytimg.com/vi/aHLv1-BVBCo/maxresdefault.jpg" width="1280" height="720" alt="The video: Bullet hell, gently explained">
+    <span class="button" aria-hidden="true"></span>
+    <span class="label">Watch the six-minute video</span>
+  </a>
+</div>
+<p class="note">Playing the video loads YouTube's player, which may set YouTube's cookies; nothing from YouTube loads
+before you press play.</p>
+
+<p class="game-line"><a href="/gravensmoor/">Gravensmoor</a> is our shooter told as a folk tale: a young ranger
+crossing a valley of roads and villages, through bullets you can learn to read. On iPhone, iPad and Mac;
+<a href="https://apps.apple.com/app/apple-store/id6818686335?pt=129545504&ct=Website&mt=8">see it on the App Store</a>, and start on Gentle. More from us:
+<a href="/gravensmoor/guides/">all our guides</a>.</p>
+</article>
+</main>
+<footer>© 2026 Maple Drift Studios</footer>
+<script>
+// Share: the phone's own share sheet where there is one, else the link copied.
+document.getElementById("share").addEventListener("click", async e => {
+  const status = e.target.nextElementSibling, data = { title: document.title, url: document.querySelector("link[rel=canonical]").href };
+  try {
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.url); status.textContent = "Copied"; }
+  } catch (err) { if (err.name !== "AbortError") status.textContent = data.url; }
+});
+if (navigator.share && matchMedia("(pointer: coarse)").matches)
+  document.getElementById("share").textContent = "Share this page";
+// Reduced motion: the clip waits on its first frame, with controls to play it by choice.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  for (const v of document.querySelectorAll(".clip-box video")) { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }
+// The player loads only when asked: a click swaps the thumbnail for YouTube's no-cookie player.
+for (const box of document.querySelectorAll(".player[data-id]")) {
+  const id = box.dataset.id;
+  if (!id) continue;
+  box.querySelector("a").addEventListener("click", e => {
+    e.preventDefault();
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
+    f.title = "Bullet hell, gently explained";
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    box.replaceChildren(f);
+  });
+}
+</script>
+</body>
+</html>
