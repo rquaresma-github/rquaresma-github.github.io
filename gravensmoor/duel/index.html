@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gravensmoor: one guardian, one heart</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  * { box-sizing: border-box; margin: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent }
+  html, body { height: 100%; overflow: hidden; background: #0b0a10; color: #f4ead2; font: 700 16px/1.35 ui-monospace, Menlo, Consolas, monospace; overscroll-behavior: none }
+  #field { position: fixed; inset: 0; margin: auto; touch-action: none; overflow: hidden; cursor: crosshair }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated }
+  #hud { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 10px); pointer-events: none; text-shadow: 0 1px 0 #000, 0 0 4px #000 }
+  #row { display: flex; justify-content: space-between; gap: 8px }
+  #time { font-variant-numeric: tabular-nums }
+  #bar { height: 8px; margin-top: 5px; background: #000c; padding: 2px }
+  #bar i { display: block; height: 100%; width: 100%; background: #f22 }
+  #card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; background: #0b0a10b8; cursor: default }
+  #card[hidden] { display: none }
+  h1 { font-size: 26px; line-height: 1.15; color: #ffd966 }
+  #big { font-size: 44px; line-height: 1.1; font-variant-numeric: tabular-nums }
+  #go { margin-top: 14px; padding: 12px 20px; border: 2px solid #ffd966; color: #ffd966; background: #0b0a10; font: inherit }
+  #send { padding: 10px 20px; border: 0; color: #0b0a10; background: #ffd966; font: inherit }
+  #link { width: 100%; font: 400 12px/1.3 inherit; padding: 6px; user-select: text; -webkit-user-select: text }
+  #load { width: 200px; max-width: 80%; height: 10px; padding: 2px; border: 1px solid #ffd966 }
+  #load i { display: block; height: 100%; width: 0; background: #ffd966 }
+  #retry { margin-top: 14px; padding: 12px 20px; border: 2px solid #ffd966; color: #ffd966; background: #0b0a10; font: inherit }
+  [hidden] { display: none !important }
+  #theirs { height: 7px; margin-top: 3px; background: #000c; padding: 2px } #theirs i { display: block; height: 100%; width: 100%; background: #8df }
+  #friend { color: #8df; font-size: 13px }
+  #mute { display: block; margin: 2px -8px 0 auto; width: 44px; height: 44px; padding: 11px; border: 0; background: none; pointer-events: auto; opacity: .75; touch-action: manipulation }
+  #mute svg { display: block; width: 22px; height: 22px; filter: drop-shadow(0 0 2px #000) }
+  #foot { display: flex; justify-content: space-between; align-items: flex-start }
+  small { font-weight: 400; font-size: 14px; color: #cfc5b0 }
+</style>
+<div id="field"><canvas></canvas>
+  <div id="hud" hidden><div id="row"><span id="who"></span><span id="time">0.0</span></div><div id="bar"><i></i></div><div id="theirs" hidden><i></i></div><div id="foot"><span id="friend" hidden></span><button id="mute" aria-label="Mute"><svg viewBox="0 0 11 11" fill="#f4ead2" shape-rendering="crispEdges"><path d="M0 4h2v3H0zM2 3h1v5H2zM3 2h1v7H3zM4 1h1v9H4z"/><path id="waves" d="M6 4h1v3H6zM8 3h1v5H8zM10 2h1v7h-1z"/><path id="cross" d="M6 3h1v1H6zM7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 3h1v1h-1zM9 4h1v1H9zM7 6h1v1H7zM6 7h1v1H6z"/></svg></button></div></div>
+  <div id="card"><small id="over">Loading</small><h1 id="title">Gravensmoor</h1><div id="big" hidden></div><div id="load"><i></i></div><small id="note"></small><button id="retry" hidden>Try again</button><button id="go" hidden></button><button id="send" hidden></button><small id="sent"></small><textarea id="link" rows="4" readonly hidden></textarea></div>
+</div>
+<script>
+// The load's progress, and "Try again" when it stalls or fails. Here and not in play.js, so that it also works when the
+// game's own scripts never arrive. BYTES is what the game's two files weigh, written by build.sh.
+var loading = (() => {
+  const BYTES = 14099724, $ = id => document.getElementById(id), bar = document.querySelector('#load i');
+  let got = 0, timer, over = false;
+  const stuck = (title, note) => { $('over').textContent = title; $('note').textContent = note; $('retry').hidden = false; };
+  // Quiet for this long is a stall. It isn't final: if the load moves again, the button goes away.
+  const wait = (text, seconds) => { if (over) return; clearTimeout(timer); $('over').textContent = 'Loading'; $('note').textContent = text; $('retry').hidden = true;
+    timer = setTimeout(() => stuck('Loading has stopped', 'It may be the connection.'), seconds * 1000); };
+  $('retry').addEventListener('click', () => { try { sessionStorage.setItem('fresh', '1'); } catch {} location.reload(); });
+  wait('', 10);
+  return {
+    got(n) { got += n; const part = BYTES ? Math.min(1, got / BYTES) : 0; bar.style.width = part * 100 + '%'; wait(BYTES ? Math.floor(part * 100) + '%' : (got / 1e6).toFixed(1) + ' MB', 10); },
+    starting() { bar.style.width = '100%'; wait('Starting', 20); },   // (compiling the game: longer on an old phone)
+    done() { over = true; clearTimeout(timer); $('load').hidden = true; $('retry').hidden = true; },
+    failed(why) { over = true; clearTimeout(timer); $('load').hidden = true; stuck('It didn’t load', why); } };
+})();
+</script>
+<script type="module" src="play.js?v=dced4c1b7e" onerror="loading.failed('The game’s files didn’t arrive.')"></script></html>
