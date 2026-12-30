@@ -22,7 +22,8 @@ export async function load(wasm, pack) {
   new Uint8Array(e.memory.buffer).set(bytes, at);
   const stages = e.boot();
   return { e, stages, module,
-    state: () => { const at = e.state(); return new Float32Array(e.memory.buffer, at, 8); },
+    state: () => { const at = e.state(); return new Float32Array(e.memory.buffer, at, 10); },
+    goals() { const at = e.goals(); return new Float32Array(e.memory.buffer, at, 6); },
     look() { const n = e.look(), at = e.threats(); return new Float32Array(e.memory.buffer, at, n * 5); },
     name() { const at = e.buffer(64), n = e.name(at, 64); return new TextDecoder().decode(new Uint8Array(e.memory.buffer, at, n)); } };
 }
