@@ -1,6 +1,6 @@
-import { load } from './core.js?v=3ebbdc4006';
-import * as sound from './sound.js?v=3ebbdc4006';
-import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=3ebbdc4006';
+import { load } from './core.js?v=bd18601a37';
+import * as sound from './sound.js?v=bd18601a37';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=bd18601a37';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -29,8 +29,14 @@ function board(most = BOARD) {   // (a score of one's own that came back in a fr
   const all = merge(friends.filter(b => !me || b.name !== me.name || b.id !== me.id), mine() ?? []).map((b, i) => ({ ...b, rank: i + 1 })), i = all.findIndex(b => b.me);
   return i < most ? all.slice(0, most) : [...all.slice(0, most - 1), all[i]];
 }
-function scores() {   // one a row, fewer on a short screen, one's own always
-  const all = board(Math.max(5, Math.min(BOARD, Math.floor((H * field.k - 430) / 19)))), said = b => (b.won ? 'won ' : '') + b.time.toFixed(1);
+function scores() {   // one a row, as many as the card has room for (three at least), one's own always
+  for (let most = BOARD; most >= 3; most--) {
+    rows(most); const seen = [...$('card').children].filter(e => !e.hidden).map(e => e.getBoundingClientRect());
+    if (seen.at(-1).bottom - seen[0].top <= $('card').clientHeight - 20) break;
+  }
+}
+function rows(most) {
+  const all = board(most), said = b => (b.won ? 'won ' : '') + b.time.toFixed(1);
   const name = Math.max(...all.map(b => b.name.length)), time = Math.max(...all.map(b => said(b).length)); $('board').hidden = all.length < 2;
   $('scores').replaceChildren(...all.map(b => { const row = document.createElement('li'); row.className = b.me ? 'me' : ''; row.textContent = `${String(b.rank).padStart(2)} ${b.name.padEnd(name)}  ${said(b).padStart(time)}`; return row; }));
 }
@@ -87,7 +93,7 @@ function input() {
 function card({ over, title, big, note, go, send }) {
   $('over').textContent = over; $('title').textContent = title; $('big').textContent = big ?? ''; $('big').hidden = !big;
   $('note').textContent = note; $('go').textContent = go; $('go').hidden = false; $('card').hidden = false; $('sent').textContent = ''; $('link').hidden = true; $('ask').hidden = $('board').hidden = true;
-  $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival;
+  $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival; $('store').hidden = !send;   // (the App Store after a fight only, never on the start screen)
 }
 function begin() {
   owed = [0, 0]; debt = 0; over = 0; $('card').hidden = true; $('hud').hidden = false; playing = true; steps = 0; path = []; healths = []; ghosting = !!rival; tell('played');
@@ -110,11 +116,11 @@ function finish(s) {
 let asking = null;
 function share(back) {   // the first time, the name first; left empty, it goes without one
   if (me) return send(back);
-  asking = { back }; $('send').hidden = $('other').hidden = true; $('ask').hidden = false; $('name').focus();
+  asking = { back }; $('send').hidden = $('other').hidden = $('store').hidden = true; $('ask').hidden = false; $('name').focus();
 }
 function named() {
-  const name = nickname($('name').value), { back } = asking; if (name) { me = kept('me', { name, id: Math.floor(Math.random() * 64) }); scores(); }
-  $('ask').hidden = true; $('send').hidden = false; $('other').hidden = !rival; return send(back);
+  const name = nickname($('name').value), { back } = asking; if (name) { me = kept('me', { name, id: Math.floor(Math.random() * 64) }); }
+  $('ask').hidden = true; $('send').hidden = $('store').hidden = false; $('other').hidden = !rival; scores(); return send(back);
 }
 async function send(back) {
   const run = { ...best.get(), hops: rival ? rival.hops + 1 : 0, board: me ? board() : friends }, url = location.origin + location.pathname + '#' + encode(run);
@@ -160,13 +166,13 @@ document.addEventListener('visibilitychange', () => sound.pause(document.hidden)
 $('go').addEventListener('click', start); $('send').addEventListener('click', () => share(!!rival)); $('other').addEventListener('click', () => share(false));
 $('named').addEventListener('click', named); $('name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') named(); }); $('ask').addEventListener('pointerdown', e => e.stopPropagation());
 addEventListener('hashchange', () => location.reload());   // another challenge opened in the same tab
-addEventListener('keydown', e => { if (e.repeat) return; keys.add(e.code); if (['Space', 'Enter'].includes(e.code) && !e.target.closest('button')) start(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
+addEventListener('keydown', e => { if (e.repeat) return; keys.add(e.code); if (['Space', 'Enter'].includes(e.code) && !e.target.closest('button, a')) start(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); addEventListener('resize', fit);
 document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.preventDefault(); }, { passive: false });
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=3ebbdc4006'), get(stage === 3 ? 'play.bin?v=3ebbdc4006' : 'pack.bin?v=3ebbdc4006')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=bd18601a37'), get(stage === 3 ? 'play.bin?v=bd18601a37' : 'pack.bin?v=bd18601a37')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
