@@ -1,6 +1,6 @@
-import { load } from './core.js?v=7bc9954f37';
-import * as sound from './sound.js?v=7bc9954f37';
-import { EVERY, encode, decode, place, healthAt, compare } from './duel.js?v=7bc9954f37';
+import { load } from './core.js?v=59005a40d6';
+import * as sound from './sound.js?v=59005a40d6';
+import { EVERY, encode, decode, place, healthAt, compare } from './duel.js?v=59005a40d6';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -73,7 +73,7 @@ function input() {
 function card({ over, title, big, note, go, send }) {
   $('over').textContent = over; $('title').textContent = title; $('big').textContent = big ?? ''; $('big').hidden = !big;
   $('note').textContent = note; $('go').textContent = go; $('go').hidden = false; $('card').hidden = false; $('sent').textContent = ''; $('link').hidden = true;
-  $('send').hidden = !send; $('send').textContent = send ?? '';
+  $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival;
 }
 function begin() {
   owed = [0, 0]; debt = 0; over = 0; $('card').hidden = true; $('hud').hidden = false; playing = true; steps = 0; path = []; healths = []; ghosting = !!rival; tell('played');
@@ -89,19 +89,20 @@ function finish(s) {
     + (against && run.won === rival.won ? ` by ${gap} s. ` : `, who ${said(rival)}. `);
   card({ over: run.won ? 'You beat' : 'You lasted', title: run.won ? game.title : run.time.toFixed(1) + ' seconds', big: run.won ? run.time.toFixed(1) + ' s' : null,
     note: duel + (run.won ? '' : `${game.title} had ${Math.ceil(s[2] * 100)}% left. `) + (better ? 'Your best yet.' : `Your best: ${said(old)}.`),
-    go: 'Try again', send: better ? 'Challenge a friend' : `Send your best (${mine.time.toFixed(1)} s)` });
+    go: 'Try again', send: rival ? 'Send it back' : better ? 'Challenge a friend' : `Send your best (${mine.time.toFixed(1)} s)` });
 }
-async function send() {
+// The link is the same either way: the page can't know who sent the challenge, so only the words differ.
+async function send(back) {
   const run = { ...best.get(), hops: rival ? rival.hops + 1 : 0 }, url = location.origin + location.pathname + '#' + encode(run);
-  const text = `I ${run.won ? 'beat' : 'lasted ' + run.time.toFixed(1) + ' s against'} the ${game.title}${run.won ? ' in ' + run.time.toFixed(1) + ' s' : ''}. Can you do better? My ghost fights beside you:`;
+  const text = back ? `I ${said(run)}, you ${said(rival)}. Your turn:` : `I ${run.won ? 'beat' : 'lasted ' + run.time.toFixed(1) + ' s against'} the ${game.title}${run.won ? ' in ' + run.time.toFixed(1) + ' s' : ''}. Can you do better? My ghost fights beside you:`;
   try {
     if (navigator.share) await navigator.share({ text, url });
     else { await navigator.clipboard.writeText(text + ' ' + url); $('sent').textContent = 'Copied. Paste it to a friend.'; }
-    tell('sent');
+    tell(back ? 'back' : 'sent');
   } catch (e) {
     if (e.name === 'AbortError') return;   // (they closed the share sheet)
     // No sharing or copying outside https (the page tried from the Mac): the link to copy by hand.
-    $('link').value = text + ' ' + url; $('link').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = 'Copy this to a friend:'; tell('sent');
+    $('link').value = text + ' ' + url; $('link').hidden = false; $('link').focus(); $('link').select(); $('sent').textContent = 'Copy this to a friend:'; tell(back ? 'back' : 'sent');
   }
 }
 function follow() {   // one step's part of the duel: keep Wren's path, move the ghost
@@ -132,7 +133,7 @@ const speaker = () => { $('mute').setAttribute('aria-pressed', sound.isMuted());
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());   // (not a finger that moves Wren)
 $('mute').addEventListener('click', () => { sound.wake(); sound.mute(!sound.isMuted()); speaker(); $('mute').blur(); }); speaker();
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
-$('go').addEventListener('click', start); $('send').addEventListener('click', send);
+$('go').addEventListener('click', start); $('send').addEventListener('click', () => send(!!rival)); $('other').addEventListener('click', () => send(false));
 addEventListener('hashchange', () => location.reload());   // another challenge opened in the same tab
 addEventListener('keydown', e => { if (e.repeat) return; keys.add(e.code); if (['Space', 'Enter'].includes(e.code) && !e.target.closest('button')) start(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); addEventListener('resize', fit);
@@ -140,7 +141,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=7bc9954f37'), get(stage === 3 ? 'play.bin?v=7bc9954f37' : 'pack.bin?v=7bc9954f37')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=59005a40d6'), get(stage === 3 ? 'play.bin?v=59005a40d6' : 'pack.bin?v=59005a40d6')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
