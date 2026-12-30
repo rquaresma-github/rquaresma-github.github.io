@@ -1,6 +1,6 @@
-import { load } from './core.js?v=dced4c1b7e';
-import * as sound from './sound.js?v=dced4c1b7e';
-import { EVERY, encode, decode, place, healthAt, compare } from './duel.js?v=dced4c1b7e';
+import { load } from './core.js?v=7bc9954f37';
+import * as sound from './sound.js?v=7bc9954f37';
+import { EVERY, encode, decode, place, healthAt, compare } from './duel.js?v=7bc9954f37';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -140,7 +140,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=dced4c1b7e'), get(stage === 3 ? 'play.bin?v=dced4c1b7e' : 'pack.bin?v=dced4c1b7e')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=7bc9954f37'), get(stage === 3 ? 'play.bin?v=7bc9954f37' : 'pack.bin?v=7bc9954f37')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {

@@ -39,7 +39,7 @@
 // The load's progress, and "Try again" when it stalls or fails. Here and not in play.js, so that it also works when the
 // game's own scripts never arrive. BYTES is what the game's two files weigh, written by build.sh.
 var loading = (() => {
-  const BYTES = 14099724, $ = id => document.getElementById(id), bar = document.querySelector('#load i');
+  const BYTES = 14013912, $ = id => document.getElementById(id), bar = document.querySelector('#load i');
   let got = 0, timer, over = false;
   const stuck = (title, note) => { $('over').textContent = title; $('note').textContent = note; $('retry').hidden = false; };
   // Quiet for this long is a stall. It isn't final: if the load moves again, the button goes away.
@@ -54,4 +54,4 @@ var loading = (() => {
     failed(why) { over = true; clearTimeout(timer); $('load').hidden = true; stuck('It didn’t load', why); } };
 })();
 </script>
-<script type="module" src="play.js?v=dced4c1b7e" onerror="loading.failed('The game’s files didn’t arrive.')"></script></html>
+<script type="module" src="play.js?v=7bc9954f37" onerror="loading.failed('The game’s files didn’t arrive.')"></script></html>
