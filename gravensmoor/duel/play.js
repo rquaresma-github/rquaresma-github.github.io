@@ -1,6 +1,6 @@
-import { load } from './core.js?v=69bf731992';
-import * as sound from './sound.js?v=69bf731992';
-import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=69bf731992';
+import { load } from './core.js?v=66d47aa078';
+import * as sound from './sound.js?v=66d47aa078';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=66d47aa078';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -81,7 +81,7 @@ function hud(s) {
   $('friend').textContent = over ? `Your friend ${said(rival)}` : `Your friend: ${Math.ceil(theirs * 100)}%`;
 }
 // The blacksmith's badge: what it is while it lies there, and what was taken, for a moment.
-const WEAPONS = { 0: 'sharper arrows', 2: 'ember sling', 3: 'boomerang', 4: 'scepter' }; let offered = -1, told = 0;
+const WEAPONS = { 2: 'ember sling', 3: 'boomerang', 4: 'scepter' }; let offered = -1, told = 0;
 function tip(s) {
   const at = $('tip'), badge = s[8];
   if (badge >= 0) {
@@ -184,7 +184,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=69bf731992'), get(stage === 3 ? 'play.bin?v=69bf731992' : 'pack.bin?v=69bf731992')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=66d47aa078'), get(stage === 3 ? 'play.bin?v=66d47aa078' : 'pack.bin?v=66d47aa078')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
