@@ -11,7 +11,7 @@ const buffer = name => {
 /** Has the sounds made: after the page is ready to play, so the start isn't slower. */
 export function prepare(module, pack) {
   try {
-    const worker = new Worker(new URL('synth.js?v=dced4c1b7e', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('synth.js?v=7bc9954f37', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data: { name, samples } }) => { if (samples) made[name] = samples; if (name === wanted) music(name); };
     worker.onerror = e => console.warn('no sound: ' + e.message);
     worker.postMessage({ module, pack });
