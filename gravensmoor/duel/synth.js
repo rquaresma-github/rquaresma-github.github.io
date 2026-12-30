@@ -1,6 +1,6 @@
 // Makes the game's sounds and music, from the same code and texts as the game, away from the page: in a browser that
 // doesn't compile WebAssembly it takes seconds. Sends each as it's ready: `{ name, samples }`, a sound's name its number.
-import { load } from './core.js?v=e79b2d1f35';
+import { load } from './core.js?v=50dfaec757';
 globalThis.onmessage = async ({ data: { module, pack } }) => {
   const { e } = await load(module);
   const give = (name, n) => { if (!n) return; const samples = new Float32Array(e.memory.buffer, e.samples(), n).slice(); postMessage({ name, samples }, [samples.buffer]); };
