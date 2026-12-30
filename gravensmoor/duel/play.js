@@ -1,6 +1,6 @@
-import { load } from './core.js?v=bd18601a37';
-import * as sound from './sound.js?v=bd18601a37';
-import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=bd18601a37';
+import { load } from './core.js?v=e2d3bef9a3';
+import * as sound from './sound.js?v=e2d3bef9a3';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=e2d3bef9a3';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -17,6 +17,7 @@ let game, pictures = [], playing = false, over = 0, owed = [0, 0], finger = null
 const rival = decode(location.hash.slice(1));   // a friend's run, when the page was opened from a challenge
 // The Mist Wraith, unless the link or `?g=` says another (play.bin has only its art, pack.bin everyone's).
 const stage = rival?.stage ?? (Number(params.get('g')) || 4) - 1, keys = new Set();
+const ANDROID = /Android/i.test(navigator.userAgent);   // (no App Store there; Google Play's badge when the game is on it)
 let steps = 0, path = [], healths = [], ghosting = false;
 const best = { get: () => { if (best.now) return best.now; try { const b = decode(localStorage.getItem('best-' + stage)); return b; } catch { return null; } },
   set: v => { best.now = v; try { localStorage.setItem('best-' + stage, encode(v)); } catch {} } };
@@ -93,7 +94,7 @@ function input() {
 function card({ over, title, big, note, go, send }) {
   $('over').textContent = over; $('title').textContent = title; $('big').textContent = big ?? ''; $('big').hidden = !big;
   $('note').textContent = note; $('go').textContent = go; $('go').hidden = false; $('card').hidden = false; $('sent').textContent = ''; $('link').hidden = true; $('ask').hidden = $('board').hidden = true;
-  $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival; $('store').hidden = !send;   // (the App Store after a fight only, never on the start screen)
+  $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival; $('store').hidden = !send || ANDROID;   // (the App Store after a fight only, never on the start screen)
 }
 function begin() {
   owed = [0, 0]; debt = 0; over = 0; $('card').hidden = true; $('hud').hidden = false; playing = true; steps = 0; path = []; healths = []; ghosting = !!rival; tell('played');
@@ -120,7 +121,7 @@ function share(back) {   // the first time, the name first; left empty, it goes 
 }
 function named() {
   const name = nickname($('name').value), { back } = asking; if (name) { me = kept('me', { name, id: Math.floor(Math.random() * 64) }); }
-  $('ask').hidden = true; $('send').hidden = $('store').hidden = false; $('other').hidden = !rival; scores(); return send(back);
+  $('ask').hidden = true; $('send').hidden = false; $('store').hidden = ANDROID; $('other').hidden = !rival; scores(); return send(back);
 }
 async function send(back) {
   const run = { ...best.get(), hops: rival ? rival.hops + 1 : 0, board: me ? board() : friends }, url = location.origin + location.pathname + '#' + encode(run);
@@ -172,7 +173,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=bd18601a37'), get(stage === 3 ? 'play.bin?v=bd18601a37' : 'pack.bin?v=bd18601a37')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=e2d3bef9a3'), get(stage === 3 ? 'play.bin?v=e2d3bef9a3' : 'pack.bin?v=e2d3bef9a3')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
