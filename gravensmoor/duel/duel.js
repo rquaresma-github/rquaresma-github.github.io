@@ -4,7 +4,7 @@
 // guardian's health every 2 s, and all of it as yes-or-no answers, each taking less room the likelier it was (an
 // arithmetic coder that learns as it goes; reader and writer learn the same).
 export const EVERY = 24;   // simulation steps between two places of a run: 5 a second
-const VERSION = 4, UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
+const VERSION = 5, UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
 export const BOARD = 10, LONGEST = 10;   // the best scores a link carries, and a name's letters (nearly one character each)
 const LETTERS = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ -.'";   // (five bits each, the first the end; the 32nd says a digit follows)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TOP = 2 ** 32, LEAST = 2 ** 24;
@@ -38,7 +38,7 @@ function reader(text) {
 }
 /** A run's numbers, written or read by the same steps: `io` answers when reading, and is told when writing (`r`). */
 function pass(io, r) {
-  const o = { version: io.number(3, VERSION) }; if (o.version !== VERSION && o.version !== 3) throw Error('another version');
+  const o = { version: io.number(3, VERSION) }; if (o.version !== VERSION) throw Error('another version');
   const count = (q, most, v) => { let n = 0; while (io.ask(q + Math.min(n, 6), n < v)) if (++n > most) throw Error('too much'); return n; };
   o.stage = io.number(4, r?.stage); o.hops = io.number(5, r?.hops); o.won = io.number(1, r?.won); o.time = io.number(14, r?.time);
   o.health = o.won ? 0 : io.number(7, r?.health); o.length = io.number(10, r?.length); if (!o.length || o.length > MOST || o.health > 100) throw Error('no run');
@@ -55,7 +55,7 @@ function pass(io, r) {
   }
   for (let i = 1; i * CALM < o.length; i++) o.healths.push(o.healths.at(-1) - count('hit', 100, r ? o.healths.at(-1) - r.healths[i] : 0));
   o.board = [];   // the friends' board: a name, the phone's own number (two ANAs are two people), won, time in 1/10 s
-  if (o.version > 3) for (let i = 0, n = io.number(4, r?.board.length); i < n; i++) {
+  for (let i = 0, n = io.number(4, r?.board.length); i < n; i++) {
     const b = r?.board[i], name = [];
     for (let k = 0; k < LONGEST; k++) {
       const c = b?.name[k], v = io.number(5, !b ? 0 : c === undefined ? 0 : c >= '0' && c <= '9' ? 31 : LETTERS.indexOf(c));
