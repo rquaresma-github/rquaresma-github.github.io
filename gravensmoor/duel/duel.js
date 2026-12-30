@@ -4,7 +4,7 @@
 // guardian's health every 2 s, and all of it as yes-or-no answers, each taking less room the likelier it was (an
 // arithmetic coder that learns as it goes; reader and writer learn the same).
 export const EVERY = 24;   // simulation steps between two places of a run: 5 a second
-export const VERSION = 7;   // (a new one for each change to the fight: its scores don't compare)
+export const VERSION = 8;   // (a new one for each change to the fight: its scores don't compare; a link holds what's left of it by 8)
 const UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
 export const BOARD = 10, LONGEST = 10;   // the best scores a link carries, and a name's letters (nearly one character each)
 const LETTERS = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ -.'";   // (five bits each, the first the end; the 32nd says a digit follows)
@@ -39,7 +39,7 @@ function reader(text) {
 }
 /** A run's numbers, written or read by the same steps: `io` answers when reading, and is told when writing (`r`). */
 function pass(io, r) {
-  const o = { version: io.number(3, VERSION) }; if (o.version !== VERSION) throw Error('another version');
+  const o = { version: io.number(3, VERSION % 8) }; if (o.version !== VERSION % 8) throw Error('another version');
   const count = (q, most, v) => { let n = 0; while (io.ask(q + Math.min(n, 6), n < v)) if (++n > most) throw Error('too much'); return n; };
   o.stage = io.number(4, r?.stage); o.hops = io.number(5, r?.hops); o.won = io.number(1, r?.won); o.time = io.number(14, r?.time);
   o.health = o.won ? 0 : io.number(7, r?.health); o.length = io.number(10, r?.length); if (!o.length || o.length > MOST || o.health > 100) throw Error('no run');
