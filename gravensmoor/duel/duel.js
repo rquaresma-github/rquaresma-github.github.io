@@ -4,7 +4,9 @@
 // guardian's health every 2 s, and all of it as yes-or-no answers, each taking less room the likelier it was (an
 // arithmetic coder that learns as it goes; reader and writer learn the same).
 export const EVERY = 24;   // simulation steps between two places of a run: 5 a second
-const VERSION = 3, UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
+const VERSION = 4, UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
+export const BOARD = 10, LONGEST = 10;   // the best scores a link carries, and a name's letters (nearly one character each)
+const LETTERS = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ -.'";   // (five bits each, the first the end; the 32nd says a digit follows)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), TOP = 2 ** 32, LEAST = 2 ** 24;
 
 /** Where the "no" of a question ends in the range: by how often it was "no" so far. */
@@ -36,7 +38,7 @@ function reader(text) {
 }
 /** A run's numbers, written or read by the same steps: `io` answers when reading, and is told when writing (`r`). */
 function pass(io, r) {
-  const o = { version: io.number(3, VERSION) }; if (o.version !== VERSION) throw Error('another version');
+  const o = { version: io.number(3, VERSION) }; if (o.version !== VERSION && o.version !== 3) throw Error('another version');
   const count = (q, most, v) => { let n = 0; while (io.ask(q + Math.min(n, 6), n < v)) if (++n > most) throw Error('too much'); return n; };
   o.stage = io.number(4, r?.stage); o.hops = io.number(5, r?.hops); o.won = io.number(1, r?.won); o.time = io.number(14, r?.time);
   o.health = o.won ? 0 : io.number(7, r?.health); o.length = io.number(10, r?.length); if (!o.length || o.length > MOST || o.health > 100) throw Error('no run');
@@ -52,17 +54,27 @@ function pass(io, r) {
     now = [now[0] + move[0], now[1] + move[1]]; was = move; o.places.push(now);
   }
   for (let i = 1; i * CALM < o.length; i++) o.healths.push(o.healths.at(-1) - count('hit', 100, r ? o.healths.at(-1) - r.healths[i] : 0));
-  const sum = [o.stage, o.hops, o.won, o.time, o.health, o.length, ...o.places.flat(), ...o.healths].reduce((n, v) => (n * 31 + v + 7) % 4093, 1);
+  o.board = [];   // the friends' board: a name, the phone's own number (two ANAs are two people), won, time in 1/10 s
+  if (o.version > 3) for (let i = 0, n = io.number(4, r?.board.length); i < n; i++) {
+    const b = r?.board[i], name = [];
+    for (let k = 0; k < LONGEST; k++) {
+      const c = b?.name[k], v = io.number(5, !b ? 0 : c === undefined ? 0 : c >= '0' && c <= '9' ? 31 : LETTERS.indexOf(c));
+      if (!v) break; name.push(v < 31 ? LETTERS[v] : String(io.number(4, Number(c))));
+    }
+    o.board.push({ name: name.join(''), id: io.number(6, b?.id), won: io.number(1, b?.won), time: io.number(11, b?.time) });
+  }
+  const sum = [o.stage, o.hops, o.won, o.time, o.health, o.length, ...o.places.flat(), ...o.healths, ...o.board.flatMap(b => [...[...b.name].map(c => c.charCodeAt(0)), b.id, b.won, b.time])].reduce((n, v) => (n * 31 + v + 7) % 4093, 1);
   if (io.number(12, sum) !== sum) throw Error('damaged');   // (a link cut or changed on its way)
   return o;
 }
 
-export function encode({ stage, hops, won, time, health, path, healths }) {
+export function encode({ stage, hops, won, time, health, path, healths, board = [] }) {
   const part = h => clamp(Math.ceil(h * 100), 0, 100), length = Math.min(path.length, MOST), places = [], falling = [100];
   const put = p => places.push([clamp(Math.round(p[0] / UNIT), 0, 31), clamp(Math.round(p[1] / UNIT), 0, 127)]);
   for (let i = 0; i < length - 1; i += KEPT) put(path[i]); put(path[length - 1]);
   for (let i = 1; i * CALM < length; i++) falling.push(Math.min(falling.at(-1), part(healths[i * CALM / SECOND] ?? health)));
-  const w = writer(); pass(w, { stage: Math.min(stage, 15), hops: clamp(hops, 0, 31), won: won ? 1 : 0, time: clamp(Math.round(time * 100), 0, 16383), health: part(health), length, places, healths: falling });
+  const w = writer(); pass(w, { stage: Math.min(stage, 15), hops: clamp(hops, 0, 31), won: won ? 1 : 0, time: clamp(Math.round(time * 100), 0, 16383), health: part(health), length, places, healths: falling,
+    board: board.slice(0, BOARD).map(b => ({ name: b.name, id: b.id, won: b.won ? 1 : 0, time: clamp(Math.round(b.time * 10), 0, 2047) })) });
   return w.text();
 }
 /// The run in a link's text, or null for anything that isn't one.
@@ -70,6 +82,8 @@ export function decode(text, stages = 15) {
   try {
     if (!text || text.length > 1500) return null;
     const o = pass(reader(text)); if (o.stage >= stages) return null;
+    const board = o.board.map(b => ({ ...b, won: b.won === 1, time: b.time / 10 }));
+    if (board.some(b => !b.name || b.name !== nickname(b.name))) return null;
     const p = o.places.map(q => q.map(v => v * UNIT)), path = [], healths = [], health = o.health / 100;
     for (let i = 0; i < o.length - 1; i++) {   // the places left out, on a curve through their neighbours
       const k = i / KEPT, b = p[Math.floor(k)], c = p[Math.ceil(k)];
@@ -78,7 +92,7 @@ export function decode(text, stages = 15) {
     }
     path.push(p.at(-1));
     for (let i = 0; i * SECOND < o.length; i++) { const k = i * SECOND / CALM, a = o.healths[Math.floor(k)], b = o.healths[Math.ceil(k)] ?? o.health; healths.push((a + b) / 200); }
-    return { stage: o.stage, hops: o.hops, won: o.won === 1, time: o.time / 100, health, path, healths };
+    return { stage: o.stage, hops: o.hops, won: o.won === 1, time: o.time / 100, health, path, healths, board };
   } catch { return null; }
 }
 /// Where the ghost is at a step, or null once its run is over.
@@ -95,3 +109,12 @@ export function healthAt({ path, healths, health }, step) {
 }
 /// Above 0 when run `a` is better: a win beats any fall; the faster win, the longer stand.
 export const compare = (a, b) => a.won !== b.won ? (a.won ? 1 : -1) : Math.sign(Math.round(a.time * 10) - Math.round(b.time * 10)) * (a.won ? -1 : 1);
+
+/// What someone typed, as a board's name: plain capitals, digits, spaces and - . ' (é is E), ten at most.
+export const nickname = text => text.normalize('NFD').replace(/[’‘]/g, "'").toUpperCase().replace(/[^A-Z0-9 .'-]/g, '').replace(/ +/g, ' ').trim().slice(0, LONGEST).trim();
+/// Scores together, the best first; each person once, with their best.
+export function merge(...lists) {
+  const people = new Map();
+  for (const b of lists.flat()) { const who = b.name + b.id, had = people.get(who); if (!had || compare(b, had) > 0) people.set(who, b); }
+  return [...people.values()].sort((a, b) => compare(b, a));
+}

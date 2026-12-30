@@ -1,6 +1,6 @@
-import { load } from './core.js?v=59005a40d6';
-import * as sound from './sound.js?v=59005a40d6';
-import { EVERY, encode, decode, place, healthAt, compare } from './duel.js?v=59005a40d6';
+import { load } from './core.js?v=e79b2d1f35';
+import * as sound from './sound.js?v=e79b2d1f35';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD } from './duel.js?v=e79b2d1f35';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -20,6 +20,20 @@ const stage = rival?.stage ?? (Number(params.get('g')) || 4) - 1, keys = new Set
 let steps = 0, path = [], healths = [], ghosting = false;
 const best = { get: () => { if (best.now) return best.now; try { const b = decode(localStorage.getItem('best-' + stage)); return b; } catch { return null; } },
   set: v => { best.now = v; try { localStorage.setItem('best-' + stage, encode(v)); } catch {} } };
+// The friends' board: every score this phone has seen in a link, and one's own best. No server: a link carries the best
+// ten onwards, so boards meet where links do. `me` is this phone's name, once given, and a number from 0 to 63.
+const kept = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); return v ?? JSON.parse(localStorage.getItem(k)); } catch { return v ?? null; } };
+let me = kept('me'), friends = merge(kept('board-' + stage) ?? [], rival?.board ?? []).slice(0, 40); if (rival?.board.length) kept('board-' + stage, friends);
+const mine = () => { const b = best.get(); return b && { name: me?.name ?? 'YOU', id: me?.id ?? -1, won: b.won, time: b.time, me: true }; };
+function board(most = BOARD) {   // (a score of one's own that came back in a friend's link isn't a friend's)
+  const all = merge(friends.filter(b => !me || b.name !== me.name || b.id !== me.id), mine() ?? []).map((b, i) => ({ ...b, rank: i + 1 })), i = all.findIndex(b => b.me);
+  return i < most ? all.slice(0, most) : [...all.slice(0, most - 1), all[i]];
+}
+function scores() {   // one a row, fewer on a short screen, one's own always
+  const all = board(Math.max(5, Math.min(BOARD, Math.floor((H * field.k - 430) / 19)))), said = b => (b.won ? 'won ' : '') + b.time.toFixed(1);
+  const name = Math.max(...all.map(b => b.name.length)), time = Math.max(...all.map(b => said(b).length)); $('board').hidden = all.length < 2;
+  $('scores').replaceChildren(...all.map(b => { const row = document.createElement('li'); row.className = b.me ? 'me' : ''; row.textContent = `${String(b.rank).padStart(2)} ${b.name.padEnd(name)}  ${said(b).padStart(time)}`; return row; }));
+}
 // What the test counts: opened, played, ended, sent, with the link's hops. It goes nowhere until COUNT names a place
 // that takes it (README.md).
 const COUNT = '', tell = what => { if (COUNT) navigator.sendBeacon(COUNT, JSON.stringify({ what, hops: rival ? rival.hops + 1 : 0 })); };
@@ -72,7 +86,7 @@ function input() {
 }
 function card({ over, title, big, note, go, send }) {
   $('over').textContent = over; $('title').textContent = title; $('big').textContent = big ?? ''; $('big').hidden = !big;
-  $('note').textContent = note; $('go').textContent = go; $('go').hidden = false; $('card').hidden = false; $('sent').textContent = ''; $('link').hidden = true;
+  $('note').textContent = note; $('go').textContent = go; $('go').hidden = false; $('card').hidden = false; $('sent').textContent = ''; $('link').hidden = true; $('ask').hidden = $('board').hidden = true;
   $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival;
 }
 function begin() {
@@ -84,16 +98,26 @@ function finish(s) {
   playing = false; tell('ended');
   const run = { stage, hops: rival ? rival.hops + 1 : 0, won: s[0] === 3, time: s[1], health: s[2], path, healths }, old = best.get();
   const better = !old || compare(run, old) > 0; if (better) best.set(run);
-  const mine = best.get(), against = rival && compare(run, rival), gap = rival && Math.abs(run.time - rival.time).toFixed(1);
+  const top = best.get(), against = rival && compare(run, rival), gap = rival && Math.abs(run.time - rival.time).toFixed(1);
   const duel = !rival ? '' : (against > 0 ? 'You beat your friend' : against < 0 ? 'Your friend is still ahead' : 'A draw with your friend')
     + (against && run.won === rival.won ? ` by ${gap} s. ` : `, who ${said(rival)}. `);
   card({ over: run.won ? 'You beat' : 'You lasted', title: run.won ? game.title : run.time.toFixed(1) + ' seconds', big: run.won ? run.time.toFixed(1) + ' s' : null,
     note: duel + (run.won ? '' : `${game.title} had ${Math.ceil(s[2] * 100)}% left. `) + (better ? 'Your best yet.' : `Your best: ${said(old)}.`),
-    go: 'Try again', send: rival ? 'Send it back' : better ? 'Challenge a friend' : `Send your best (${mine.time.toFixed(1)} s)` });
+    go: 'Try again', send: rival ? 'Send it back' : better ? 'Challenge a friend' : `Send your best (${top.time.toFixed(1)} s)` });
+  scores();
 }
 // The link is the same either way: the page can't know who sent the challenge, so only the words differ.
+let asking = null;
+function share(back) {   // the first time, the name first; left empty, it goes without one
+  if (me) return send(back);
+  asking = { back }; $('send').hidden = $('other').hidden = true; $('ask').hidden = false; $('name').focus();
+}
+function named() {
+  const name = nickname($('name').value), { back } = asking; if (name) { me = kept('me', { name, id: Math.floor(Math.random() * 64) }); scores(); }
+  $('ask').hidden = true; $('send').hidden = false; $('other').hidden = !rival; return send(back);
+}
 async function send(back) {
-  const run = { ...best.get(), hops: rival ? rival.hops + 1 : 0 }, url = location.origin + location.pathname + '#' + encode(run);
+  const run = { ...best.get(), hops: rival ? rival.hops + 1 : 0, board: me ? board() : friends }, url = location.origin + location.pathname + '#' + encode(run);
   const text = back ? `I ${said(run)}, you ${said(rival)}. Your turn:` : `I ${run.won ? 'beat' : 'lasted ' + run.time.toFixed(1) + ' s against'} the ${game.title}${run.won ? ' in ' + run.time.toFixed(1) + ' s' : ''}. Can you do better? My ghost fights beside you:`;
   try {
     if (navigator.share) await navigator.share({ text, url });
@@ -133,7 +157,8 @@ const speaker = () => { $('mute').setAttribute('aria-pressed', sound.isMuted());
 $('mute').addEventListener('pointerdown', e => e.stopPropagation());   // (not a finger that moves Wren)
 $('mute').addEventListener('click', () => { sound.wake(); sound.mute(!sound.isMuted()); speaker(); $('mute').blur(); }); speaker();
 document.addEventListener('visibilitychange', () => sound.pause(document.hidden));
-$('go').addEventListener('click', start); $('send').addEventListener('click', () => send(!!rival)); $('other').addEventListener('click', () => send(false));
+$('go').addEventListener('click', start); $('send').addEventListener('click', () => share(!!rival)); $('other').addEventListener('click', () => share(false));
+$('named').addEventListener('click', named); $('name').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') named(); }); $('ask').addEventListener('pointerdown', e => e.stopPropagation());
 addEventListener('hashchange', () => location.reload());   // another challenge opened in the same tab
 addEventListener('keydown', e => { if (e.repeat) return; keys.add(e.code); if (['Space', 'Enter'].includes(e.code) && !e.target.closest('button')) start(); if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); });
 addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); addEventListener('resize', fit);
@@ -141,7 +166,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=59005a40d6'), get(stage === 3 ? 'play.bin?v=59005a40d6' : 'pack.bin?v=59005a40d6')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=e79b2d1f35'), get(stage === 3 ? 'play.bin?v=e79b2d1f35' : 'pack.bin?v=e79b2d1f35')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
