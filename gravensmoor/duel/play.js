@@ -1,6 +1,6 @@
-import { load } from './core.js?v=50dfaec757';
-import * as sound from './sound.js?v=50dfaec757';
-import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD } from './duel.js?v=50dfaec757';
+import { load } from './core.js?v=3ebbdc4006';
+import * as sound from './sound.js?v=3ebbdc4006';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=3ebbdc4006';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -23,7 +23,7 @@ const best = { get: () => { if (best.now) return best.now; try { const b = decod
 // The friends' board: every score this phone has seen in a link, and one's own best. No server: a link carries the best
 // ten onwards, so boards meet where links do. `me` is this phone's name, once given, and a number from 0 to 63.
 const kept = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); return v ?? JSON.parse(localStorage.getItem(k)); } catch { return v ?? null; } };
-let me = kept('me'), friends = merge(kept('board5-' + stage) ?? [], rival?.board ?? []).slice(0, 40); if (rival?.board.length) kept('board5-' + stage, friends);
+let me = kept('me'), friends = merge(kept(`board${VERSION}-` + stage) ?? [], rival?.board ?? []).slice(0, 40); if (rival?.board.length) kept(`board${VERSION}-` + stage, friends);
 const mine = () => { const b = best.get(); return b && { name: me?.name ?? 'YOU', id: me?.id ?? -1, won: b.won, time: b.time, me: true }; };
 function board(most = BOARD) {   // (a score of one's own that came back in a friend's link isn't a friend's)
   const all = merge(friends.filter(b => !me || b.name !== me.name || b.id !== me.id), mine() ?? []).map((b, i) => ({ ...b, rank: i + 1 })), i = all.findIndex(b => b.me);
@@ -166,7 +166,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=50dfaec757'), get(stage === 3 ? 'play.bin?v=50dfaec757' : 'pack.bin?v=50dfaec757')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=3ebbdc4006'), get(stage === 3 ? 'play.bin?v=3ebbdc4006' : 'pack.bin?v=3ebbdc4006')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
