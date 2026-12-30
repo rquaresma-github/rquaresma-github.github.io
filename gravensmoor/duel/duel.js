@@ -4,7 +4,7 @@
 // guardian's health every 2 s, and all of it as yes-or-no answers, each taking less room the likelier it was (an
 // arithmetic coder that learns as it goes; reader and writer learn the same).
 export const EVERY = 24;   // simulation steps between two places of a run: 5 a second
-export const VERSION = 6;   // (a new one for each change to the fight: its scores don't compare)
+export const VERSION = 7;   // (a new one for each change to the fight: its scores don't compare)
 const UNIT = 3, MOST = 600, SECOND = 5, KEPT = 2, CALM = 10;   // (two minutes; every 2nd place, every 10th's health)
 export const BOARD = 10, LONGEST = 10;   // the best scores a link carries, and a name's letters (nearly one character each)
 const LETTERS = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ -.'";   // (five bits each, the first the end; the 32nd says a digit follows)

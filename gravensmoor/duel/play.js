@@ -1,6 +1,6 @@
-import { load } from './core.js?v=e2d3bef9a3';
-import * as sound from './sound.js?v=e2d3bef9a3';
-import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=e2d3bef9a3';
+import { load } from './core.js?v=a75bf238e4';
+import * as sound from './sound.js?v=a75bf238e4';
+import { EVERY, encode, decode, place, healthAt, compare, nickname, merge, BOARD, VERSION } from './duel.js?v=a75bf238e4';
 const $ = id => document.getElementById(id), field = $('field'), canvas = document.querySelector('canvas'), g = canvas.getContext('2d', { alpha: false });
 const W = 96, H = 208, STEP = 1 / 120, SPEED = 50;   // the field in game pixels, the simulation's step, Wren's speed
 const params = new URLSearchParams(location.search);
@@ -75,10 +75,21 @@ function hud(s) {
   $('time').textContent = s[1].toFixed(1);
   const i = document.querySelector('#bar i'); i.style.width = s[2] * 100 + '%';
   i.style.background = s[3] ? 'repeating-linear-gradient(90deg,#e6cc4d 0 9px,#000 9px 11px)' : s[4] >= 2 ? '#ff8c1a' : s[4] >= 1 ? '#ff5933' : '#f22';
-  if (!rival) return;   // the friend's fight at this same moment, under yours
+  tip(s); if (!rival) return;   // the friend's fight at this same moment, under yours
   const theirs = healthAt(rival, steps), over = steps >= (rival.path.length - 1) * EVERY;
   document.querySelector('#theirs i').style.width = theirs * 100 + '%'; $('theirs').style.opacity = over ? 0.5 : 1;
   $('friend').textContent = over ? `Your friend ${said(rival)}` : `Your friend: ${Math.ceil(theirs * 100)}%`;
+}
+// The blacksmith's badge: what it is while it lies there, and what was taken, for a moment.
+const WEAPONS = { 0: 'sharper arrows', 2: 'ember sling', 4: 'scepter' }; let offered = -1, told = 0;
+function tip(s) {
+  const at = $('tip'), badge = s[8];
+  if (badge >= 0) {
+    const [, , , x, y, r] = game.goals(); at.textContent = 'Grab the ' + WEAPONS[badge]; at.style.color = '#f4ead2'; at.hidden = false;
+    at.style.left = Math.max(26, Math.min(W - 26, x)) * field.k + 'px'; at.style.top = (y + r + 5) * field.k + 'px';
+  } else if (offered >= 0) { told = s[1] + 1.2; at.textContent = WEAPONS[s[9]].toUpperCase() + '!'; at.style.color = '#ffd966'; }
+  else if (s[1] > told) at.hidden = true;
+  offered = badge;
 }
 function input() {
   let x = (keys.has('ArrowRight') || keys.has('KeyD')) - (keys.has('ArrowLeft') || keys.has('KeyA'));
@@ -97,12 +108,12 @@ function card({ over, title, big, note, go, send }) {
   $('send').hidden = !send; $('send').textContent = send ?? ''; $('other').hidden = !send || !rival; $('store').hidden = !send || ANDROID;   // (the App Store after a fight only, never on the start screen)
 }
 function begin() {
-  owed = [0, 0]; debt = 0; over = 0; $('card').hidden = true; $('hud').hidden = false; playing = true; steps = 0; path = []; healths = []; ghosting = !!rival; tell('played');
+  owed = [0, 0]; debt = 0; over = 0; $('card').hidden = $('tip').hidden = true; offered = -1; $('hud').hidden = false; playing = true; steps = 0; path = []; healths = []; ghosting = !!rival; tell('played');
   sound.music('guardian'); heard();   // (what the last fight left unplayed is dropped)
   game.e.begin(stage, seed); if (!params.has('seed')) seed = 1;   // every try is the same fight: only what you do differs
 }
 function finish(s) {
-  playing = false; tell('ended');
+  playing = false; $('tip').hidden = true; tell('ended');
   const run = { stage, hops: rival ? rival.hops + 1 : 0, won: s[0] === 3, time: s[1], health: s[2], path, healths }, old = best.get();
   const better = !old || compare(run, old) > 0; if (better) best.set(run);
   const top = best.get(), against = rival && compare(run, rival), gap = rival && Math.abs(run.time - rival.time).toFixed(1);
@@ -173,7 +184,7 @@ document.addEventListener('touchmove', e => { if (e.target.id !== 'link') e.prev
 
 try {
   fit();
-  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=e2d3bef9a3'), get(stage === 3 ? 'play.bin?v=e2d3bef9a3' : 'pack.bin?v=e2d3bef9a3')]);
+  const t = performance.now(), [wasm, pack] = await Promise.all([get('Play.wasm?v=a75bf238e4'), get(stage === 3 ? 'play.bin?v=a75bf238e4' : 'pack.bin?v=a75bf238e4')]);
   loading.starting(); game = await load(wasm, pack); game.e.begin(stage, seed); game.title = game.name(); $('who').textContent = game.title;
   const how = 'Drag anywhere to move (or arrow keys). Wren shoots by himself.';
   if (rival) {
